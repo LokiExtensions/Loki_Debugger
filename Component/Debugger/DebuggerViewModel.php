@@ -4,11 +4,13 @@ namespace Loki\Debugger\Component\Debugger;
 
 use Loki\Components\Component\ComponentViewModel;
 use Loki\Debugger\Util\Debugger;
+use Loki\Debugger\Util\DebuggerGate;
 
 class DebuggerViewModel extends ComponentViewModel
 {
     public function __construct(
-        private Debugger $debugger,
+        private readonly Debugger $debugger,
+        private readonly DebuggerGate $debuggerGate,
     ) {
     }
 
@@ -17,6 +19,14 @@ class DebuggerViewModel extends ComponentViewModel
         return 'LokiComponentsDebugger';
     }
 
+    public function isAllowRendering(): bool
+    {
+        return $this->debuggerGate->isEnabled() && parent::isAllowRendering();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function getData(): array
     {
         return $this->debugger->getData();

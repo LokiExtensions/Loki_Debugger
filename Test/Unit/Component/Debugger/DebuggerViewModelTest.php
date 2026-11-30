@@ -4,23 +4,44 @@ namespace Loki\Debugger\Test\Unit\Component\Debugger;
 
 use Loki\Debugger\Component\Debugger\DebuggerViewModel;
 use Loki\Debugger\Util\Debugger;
+use Loki\Debugger\Util\DebuggerGate;
 use PHPUnit\Framework\TestCase;
 
 class DebuggerViewModelTest extends TestCase
 {
     public function testGetJsComponentName(): void
     {
-        $viewModel = new DebuggerViewModel(new Debugger());
+        $viewModel = $this->createViewModel(new Debugger(), true);
         $this->assertSame('LokiComponentsDebugger', $viewModel->getJsComponentName());
     }
 
     public function testGetDataReturnsDebuggerData(): void
     {
         $debugger = new Debugger();
-        $viewModel = new DebuggerViewModel($debugger);
+        $viewModel = $this->createViewModel($debugger, true);
         $this->assertSame([], $viewModel->getData());
 
         $debugger->add('component', 'loki-components.test.dummy1');
         $this->assertSame(['component' => 'loki-components.test.dummy1'], $viewModel->getData());
+    }
+
+    public function testRenderingIsAllowedWhenDebuggerIsEnabled(): void
+    {
+        $this->assertTrue($this->createViewModel(new Debugger(), true)->isAllowRendering());
+    }
+
+    public function testRenderingIsNotAllowedWhenDebuggerIsDisabled(): void
+    {
+        $this->assertFalse($this->createViewModel(new Debugger(), false)->isAllowRendering());
+    }
+
+
+
+    private function createViewModel(Debugger $debugger, bool $enabled): DebuggerViewModel
+    {
+        $debuggerGate = $this->createStub(DebuggerGate::class);
+        $debuggerGate->method('isEnabled')->willReturn($enabled);
+
+        return new DebuggerViewModel($debugger, $debuggerGate);
     }
 }

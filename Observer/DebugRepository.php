@@ -6,16 +6,22 @@ use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Loki\Components\Component\ComponentInterface;
 use Loki\Debugger\Util\Debugger;
+use Loki\Debugger\Util\DebuggerGate;
 
 class DebugRepository implements ObserverInterface
 {
     public function __construct(
-        private readonly Debugger $debugger
+        private readonly Debugger $debugger,
+        private readonly DebuggerGate $debuggerGate,
     ) {
     }
 
     public function execute(Observer $observer): void
     {
+        if (false === $this->debuggerGate->isEnabled()) {
+            return;
+        }
+
         $component = $observer->getComponent();
         if (false === $component instanceof ComponentInterface) {
             return;

@@ -17,13 +17,22 @@
 ## Installation
 Install this package via composer:
 ```bash
-composer require loki/magento2-debugger
+composer require --dev loki/magento2-debugger
 ```
 
 Next, enable this module:
 ```bash
 bin/magento module:enable Loki_Debugger
 ```
+
+## Usage
+The debugger toolbar is only shown (and debugging data is only collected) when all of the following conditions are met:
+
+- The Loki Components debug setting (`loki_components/general/debug`) is enabled;
+- Magento is running in developer mode;
+- The module `Magento_Developer` is enabled and the IP address of the visitor is allowed by the setting **Developer Client Restrictions** (`dev/restrict/allow_ips`).
+
+Note that when `dev/restrict/allow_ips` is empty, all IP addresses are allowed.
 
 
 ## Current status

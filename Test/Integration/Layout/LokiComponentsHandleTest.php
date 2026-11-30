@@ -2,21 +2,25 @@
 
 namespace Loki\Debugger\Test\Integration\Layout;
 
+use Loki\Debugger\Test\Integration\Traits\DeveloperMode;
 use Loki\Debugger\Test\Integration\Traits\LayoutLoader;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\LayoutInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\AppIsolation;
+use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use PHPUnit\Framework\TestCase;
 
 #[AppArea('frontend')]
 class LokiComponentsHandleTest extends TestCase
 {
+    use DeveloperMode;
     use LayoutLoader;
 
     private const HANDLES = ['default', 'loki_components'];
 
     #[AppIsolation(true)]
+    #[ConfigFixture('loki_components/general/debug', 1, 'store', 'default')]
     public function testBlocksExist(): void
     {
         $layout = $this->loadLayout(self::HANDLES);
@@ -60,6 +64,7 @@ class LokiComponentsHandleTest extends TestCase
     }
 
     #[AppIsolation(true)]
+    #[ConfigFixture('loki_components/general/debug', 1, 'store', 'default')]
     public function testTabButtonArguments(): void
     {
         $layout = $this->loadLayout(self::HANDLES);
@@ -81,8 +86,11 @@ class LokiComponentsHandleTest extends TestCase
     }
 
     #[AppIsolation(true)]
+    #[ConfigFixture('loki_components/general/debug', 1, 'store', 'default')]
     public function testPageRendersDebugger(): void
     {
+        $this->skipWithoutDeveloperMode();
+
         $layout = $this->loadLayout(self::HANDLES);
         $html = $layout->renderElement('before.body.end');
 
@@ -96,6 +104,21 @@ class LokiComponentsHandleTest extends TestCase
         $this->assertStringContainsString('data-tab-name="components"', $html);
         $this->assertStringContainsString('Loki Debugger', $html);
         $this->assertStringContainsString('Registered Components', $html);
+    }
+
+    #[AppIsolation(true)]
+    #[ConfigFixture('loki_components/general/debug', 0, 'store', 'default')]
+    public function testDebuggerIsNotAddedWhenDebugIsDisabled(): void
+    {
+        $layout = $this->loadLayout(self::HANDLES);
+
+        $this->assertFalse($layout->getBlock('loki-debugger.debugger'));
+        $this->assertFalse($layout->getBlock('loki-debugger.script.component.debugger'));
+        $this->assertFalse($layout->getBlock('loki-debugger.json-directive'));
+
+        $html = $layout->renderElement('before.body.end');
+        $this->assertStringNotContainsString('LokiComponentsDebugger', $html);
+        $this->assertStringNotContainsString("Alpine.directive('json'", $html);
     }
 
     private function getBlock(LayoutInterface $layout, string $name): Template

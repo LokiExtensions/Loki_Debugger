@@ -7,6 +7,7 @@ use Loki\Components\Component\ComponentRepositoryInterface;
 use Loki\Components\Component\ComponentViewModelInterface;
 use Loki\Debugger\Observer\DebugRepository;
 use Loki\Debugger\Util\Debugger;
+use Loki\Debugger\Util\DebuggerGate;
 use Magento\Framework\Event\Observer;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -26,7 +27,7 @@ class DebugRepositoryTest extends TestCase
         $component->method('getFilters')->willReturn(['security', 'trim']);
 
         $debugger = new Debugger();
-        (new DebugRepository($debugger))->execute(new Observer(['component' => $component]));
+        $this->createObserver($debugger, true)->execute(new Observer(['component' => $component]));
 
         $this->assertSame([
             'component' => 'loki-components.test.dummy1',
@@ -47,7 +48,7 @@ class DebugRepositoryTest extends TestCase
         $component->method('getFilters')->willReturn([]);
 
         $debugger = new Debugger();
-        (new DebugRepository($debugger))->execute(new Observer(['component' => $component]));
+        $this->createObserver($debugger, true)->execute(new Observer(['component' => $component]));
 
         $this->assertSame([
             'component' => 'loki-components.test.dummy2',
@@ -59,11 +60,30 @@ class DebugRepositoryTest extends TestCase
     public function testNonComponentIsIgnored(): void
     {
         $debugger = new Debugger();
-        $observer = new DebugRepository($debugger);
+        $observer = $this->createObserver($debugger, true);
 
         $observer->execute(new Observer(['component' => new stdClass()]));
         $observer->execute(new Observer());
 
         $this->assertSame([], $debugger->getData());
+    }
+
+    public function testNothingIsAddedWhenDebuggerIsDisabled(): void
+    {
+        $component = $this->createStub(ComponentInterface::class);
+        $component->method('getName')->willReturn('loki-components.test.dummy1');
+
+        $debugger = new Debugger();
+        $this->createObserver($debugger, false)->execute(new Observer(['component' => $component]));
+
+        $this->assertSame([], $debugger->getData());
+    }
+
+    private function createObserver(Debugger $debugger, bool $enabled): DebugRepository
+    {
+        $debuggerGate = $this->createStub(DebuggerGate::class);
+        $debuggerGate->method('isEnabled')->willReturn($enabled);
+
+        return new DebugRepository($debugger, $debuggerGate);
     }
 }

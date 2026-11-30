@@ -2,15 +2,35 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
         <referenceBlock name="loki.script.component">
-            <block name="loki-debugger.script.component.debugger" template="Loki_Debugger::script/component/debugger-component.phtml"/>
+            <block
+                name="loki-debugger.script.component.debugger"
+                template="Loki_Debugger::script/component/debugger-component.phtml"
+                ifconfig="loki_components/general/debug"
+            >
+                <arguments>
+                    <argument name="debugger_gate" xsi:type="object">Loki\Debugger\Util\DebuggerGate</argument>
+                </arguments>
+            </block>
         </referenceBlock>
 
         <referenceBlock name="loki.script">
-            <block name="loki-debugger.json-directive" template="Loki_Debugger::script/json-directive.phtml"/>
+            <block
+                name="loki-debugger.json-directive"
+                template="Loki_Debugger::script/json-directive.phtml"
+                ifconfig="loki_components/general/debug"
+            >
+                <arguments>
+                    <argument name="debugger_gate" xsi:type="object">Loki\Debugger\Util\DebuggerGate</argument>
+                </arguments>
+            </block>
         </referenceBlock>
 
         <referenceContainer name="before.body.end">
-            <block name="loki-debugger.debugger" template="Loki_Debugger::component/debugger.phtml">
+            <block
+                name="loki-debugger.debugger"
+                template="Loki_Debugger::component/debugger.phtml"
+                ifconfig="loki_components/general/debug"
+            >
                 <block
                     name="loki-debugger.debugger.tab-button.server-dump"
                     template="Loki_Debugger::component/debugger/tab-button/generic.phtml"

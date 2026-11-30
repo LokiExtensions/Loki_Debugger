@@ -7,15 +7,23 @@ export const TEST_PAGE_HANDLES = ['loki_components_index_test'];
 
 export const DEBUGGER_ELEMENT_ID = 'loki-debugger-debugger';
 
-export async function configure(page: Page, config: object) {
+export async function configure(page: Page, config: {[key: string]: any}) {
     const token = process.env.TEST_TOKEN;
     if (!token) {
         throw new Error('TEST_TOKEN is not set');
     }
 
+    const requestConfig = {
+        ...config,
+        config: {
+            'loki_components/general/debug': 1,
+            ...(config.config ?? {}),
+        },
+    };
+
     const response = await page.request.post(
         '/loki_functional_tests/index/configure?token=' + encodeURIComponent(token),
-        {form: {config: JSON.stringify(config)}}
+        {form: {config: JSON.stringify(requestConfig)}}
     );
 
     const body = await response.text();
