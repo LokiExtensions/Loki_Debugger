@@ -35,7 +35,25 @@ class DebuggerViewModelTest extends TestCase
         $this->assertFalse($this->createViewModel(new Debugger(), false)->isAllowRendering());
     }
 
+    public function testGetDataAsJson(): void
+    {
+        $debugger = new Debugger();
+        $debugger->add('component', '<script>alert(1)</script>');
+        $debugger->add('invalid', "\xB1\x31");
 
+        $json = $this->createViewModel($debugger, true)->getDataAsJson();
+
+        $this->assertSame(
+            ['component' => '<script>alert(1)</script>', 'invalid' => "\u{FFFD}1"],
+            json_decode($json, true)
+        );
+        $this->assertStringContainsString("\n", $json);
+    }
+
+    public function testGetDataAsJsonWithoutData(): void
+    {
+        $this->assertSame('[]', $this->createViewModel(new Debugger(), true)->getDataAsJson());
+    }
 
     private function createViewModel(Debugger $debugger, bool $enabled): DebuggerViewModel
     {

@@ -31,4 +31,12 @@ class DebuggerViewModel extends ComponentViewModel
     {
         return $this->debugger->getData();
     }
+
+    public function getDataAsJson(): string
+    {
+        return (string)json_encode(
+            $this->getData(),
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE
+        );
+    }
 }

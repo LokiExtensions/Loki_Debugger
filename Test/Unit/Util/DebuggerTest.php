@@ -13,21 +13,42 @@ class DebuggerTest extends TestCase
         $this->assertSame([], (new Debugger())->getData());
     }
 
-    public function testAddStoresValuesOfMixedTypes(): void
+    public function testAddStoresScalarsArraysAndNull(): void
     {
-        $object = new stdClass();
         $debugger = new Debugger();
         $debugger->add('string', 'foobar');
+        $debugger->add('int', 42);
+        $debugger->add('bool', true);
         $debugger->add('array', ['foo', 'bar']);
         $debugger->add('null', null);
-        $debugger->add('object', $object);
 
         $this->assertSame([
             'string' => 'foobar',
+            'int' => 42,
+            'bool' => true,
             'array' => ['foo', 'bar'],
             'null' => null,
-            'object' => $object,
         ], $debugger->getData());
+    }
+
+    public function testObjectsAreReplacedByTheirClassName(): void
+    {
+        $debugger = new Debugger();
+        $debugger->add('object', new stdClass());
+        $debugger->add('nested', ['foo' => ['bar' => new stdClass()]]);
+
+        $this->assertSame([
+            'object' => stdClass::class,
+            'nested' => ['foo' => ['bar' => stdClass::class]],
+        ], $debugger->getData());
+    }
+
+    public function testDeeplyNestedArraysAreTruncated(): void
+    {
+        $debugger = new Debugger();
+        $debugger->add('deep', [[[[[['foo', 'bar']]]]]]);
+
+        $this->assertSame(['deep' => [[[[['array(2)']]]]]], $debugger->getData());
     }
 
     public function testAddOverwritesExistingName(): void
