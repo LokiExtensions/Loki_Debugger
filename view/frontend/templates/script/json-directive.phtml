@@ -14,7 +14,7 @@ if (false === $debuggerGate instanceof DebuggerGate || false === $debuggerGate->
 ?>
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.directive('json', (el, { value, expression }, { evaluate }) => {
+        Alpine.directive('loki-debugger-json', (el, { value, expression }, { evaluate }) => {
             if (expression) {
                 el.textContent = JSON.stringify(evaluate(expression));
             }

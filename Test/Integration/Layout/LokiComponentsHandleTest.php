@@ -95,7 +95,7 @@ class LokiComponentsHandleTest extends TestCase
         $html = $layout->renderElement('before.body.end');
 
         $this->assertStringContainsString("Alpine.data('LokiComponentsDebugger'", $html);
-        $this->assertStringContainsString("Alpine.directive('json'", $html);
+        $this->assertStringContainsString("Alpine.directive('loki-debugger-json'", $html);
         $this->assertStringContainsString('id="loki-debugger-debugger"', $html);
         $this->assertStringContainsString('x-data="LokiComponentsDebugger"', $html);
         $this->assertStringContainsString('id="tab-server-dump"', $html);
@@ -118,7 +118,7 @@ class LokiComponentsHandleTest extends TestCase
 
         $html = $layout->renderElement('before.body.end');
         $this->assertStringNotContainsString('LokiComponentsDebugger', $html);
-        $this->assertStringNotContainsString("Alpine.directive('json'", $html);
+        $this->assertStringNotContainsString('loki-debugger-json', $html);
     }
 
     private function getBlock(LayoutInterface $layout, string $name): Template
