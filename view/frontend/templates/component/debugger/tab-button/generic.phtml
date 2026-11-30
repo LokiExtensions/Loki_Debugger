@@ -16,8 +16,8 @@ $tabLabel = $block->getTabLabel();
 <div>
     <button
         role="tab"
-        aria-controls="tab-<?= $escaper->escapeHtml($tabName) ?>"
-        data-tab-name="<?= $escaper->escapeHtml($tabName) ?>"
+        aria-controls="tab-<?= $escaper->escapeHtmlAttr($tabName) ?>"
+        data-tab-name="<?= $escaper->escapeHtmlAttr($tabName) ?>"
         type="button"
         @click.prevent="switchTab"
         :class="buttonCssClass">
