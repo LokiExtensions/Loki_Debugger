@@ -2,7 +2,8 @@
     "sequence": [
         "Loki_Components",
         "Loki_CssUtils",
-        "Magento_Store"
+        "Magento_Store",
+        "Magento_Developer"
     ],
     "modules": [
         "Loki_Base",
@@ -28,7 +29,7 @@
         "integration": 17,
         "functional": 13
     },
-    "phpcs_severity": "9",
+    "phpcs_severity": "7",
     "phpstan_level": "5",
     "module_name": "Loki_Debugger",
     "composer_name": "loki/magento2-debugger",
