@@ -126,6 +126,15 @@ jobs:
           test -n "$PHP_CONTAINER" || { echo "::error::Could not determine PHP service container"; exit 1; }
           echo "PHP_CONTAINER=$PHP_CONTAINER" >> "$GITHUB_ENV"
 
+      - name: Generate functional tests token
+        env:
+          LOKI_FUNCTIONAL_TESTS_TOKEN: ${{ secrets.LOKI_FUNCTIONAL_TESTS_TOKEN }}
+        run: |
+          TOKEN="${LOKI_FUNCTIONAL_TESTS_TOKEN:-$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
+          test -n "$TOKEN" || { echo "::error::Could not generate functional tests token"; exit 1; }
+          echo "::add-mask::$TOKEN"
+          echo "MAGENTO_FUNCTIONAL_TESTS_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
       - name: Copy module source into PHP container
         run: docker cp "$GITHUB_WORKSPACE" "$PHP_CONTAINER:/tmp/magento/package-source"
 
@@ -235,7 +244,7 @@ jobs:
             bin/magento setup:static-content:deploy -f --area frontend --area adminhtml en_US
             bin/magento loki-checkout:sample-data:install
             bin/magento loki:functional-tests:modules:dump
-            bin/magento config:set loki/functional_tests/token loki
+            bin/magento config:set loki/functional_tests/token "${MAGENTO_FUNCTIONAL_TESTS_TOKEN}"
             bin/magento cache:flush config
           '
 
@@ -293,7 +302,7 @@ jobs:
           npx playwright install --only-shell chromium
 
           echo "Creating /tmp/magento/.env.playwright..."
-          printf "TEST_URL=%s\nTEST_TOKEN=loki\nMODULE_NAME=%s\n" "${MAGENTO_BASE_URL}" "${MAGENTO_MODULE}" > /tmp/magento/.env.playwright
+          printf "TEST_URL=%s\nTEST_TOKEN=%s\nMODULE_NAME=%s\n" "${MAGENTO_BASE_URL}" "${MAGENTO_FUNCTIONAL_TESTS_TOKEN}" "${MAGENTO_MODULE}" > /tmp/magento/.env.playwright
 
           echo "Running Playwright tests for project ${MAGENTO_MODULE}"
           npx playwright test \
