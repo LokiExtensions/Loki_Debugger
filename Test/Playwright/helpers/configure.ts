@@ -17,6 +17,7 @@ export async function configure(page: Page, config: {[key: string]: any}) {
         ...config,
         config: {
             'loki_components/general/debug': 1,
+            'loki_debugger/general/allow_production': 1,
             ...(config.config ?? {}),
         },
     };

@@ -29,7 +29,7 @@ bin/magento module:enable Loki_Debugger
 The debugger toolbar is only shown (and debugging data is only collected) when all of the following conditions are met:
 
 - The Loki Components debug setting (`loki_components/general/debug`) is enabled;
-- Magento is running in developer mode;
+- Magento is running in developer mode (or the hidden setting `loki_debugger/general/allow_production` is enabled, which is meant for automated tests only);
 - The module `Magento_Developer` is enabled and the IP address of the visitor is allowed by the setting **Developer Client Restrictions** (`dev/restrict/allow_ips`).
 
 Note that when `dev/restrict/allow_ips` is empty, all IP addresses are allowed.

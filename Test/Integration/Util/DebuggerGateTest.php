@@ -6,6 +6,7 @@ use Loki\Components\Config\Config;
 use Loki\Debugger\Test\Integration\Traits\DeveloperMode;
 use Loki\Debugger\Util\DebuggerGate;
 use Magento\Developer\Helper\Data as DeveloperHelper;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\App\State as AppState;
 use Magento\Framework\Module\Manager as ModuleManager;
@@ -26,6 +27,7 @@ class DebuggerGateTest extends TestCase
         string $mode,
         bool $developerModuleEnabled,
         bool $devAllowed,
+        bool $allowProduction,
         bool $expected
     ): void {
         $config = $this->createStub(Config::class);
@@ -42,11 +44,17 @@ class DebuggerGateTest extends TestCase
             fn (string $moduleName) => $moduleName === 'Magento_Developer' && $developerModuleEnabled
         );
 
+        $scopeConfig = $this->createStub(ScopeConfigInterface::class);
+        $scopeConfig->method('isSetFlag')->willReturnCallback(
+            fn (string $path) => $path === DebuggerGate::ALLOW_PRODUCTION_PATH && $allowProduction
+        );
+
         $debuggerGate = ObjectManager::getInstance()->create(DebuggerGate::class, [
             'config' => $config,
             'appState' => $appState,
             'developerHelper' => $developerHelper,
             'moduleManager' => $moduleManager,
+            'scopeConfig' => $scopeConfig,
         ]);
 
         $this->assertSame($expected, $debuggerGate->isEnabled());
@@ -55,13 +63,16 @@ class DebuggerGateTest extends TestCase
     public static function getConditions(): array
     {
         return [
-            'all conditions met' => [true, AppState::MODE_DEVELOPER, true, true, true],
-            'debug disabled' => [false, AppState::MODE_DEVELOPER, true, true, false],
-            'production mode' => [true, AppState::MODE_PRODUCTION, true, true, false],
-            'default mode' => [true, AppState::MODE_DEFAULT, true, true, false],
-            'developer module disabled' => [true, AppState::MODE_DEVELOPER, false, true, false],
-            'ip not allowed' => [true, AppState::MODE_DEVELOPER, true, false, false],
-            'nothing met' => [false, AppState::MODE_PRODUCTION, false, false, false],
+            'all conditions met' => [true, AppState::MODE_DEVELOPER, true, true, false, true],
+            'debug disabled' => [false, AppState::MODE_DEVELOPER, true, true, false, false],
+            'production mode' => [true, AppState::MODE_PRODUCTION, true, true, false, false],
+            'default mode' => [true, AppState::MODE_DEFAULT, true, true, false, false],
+            'production mode allowed' => [true, AppState::MODE_PRODUCTION, true, true, true, true],
+            'production mode allowed without debug' => [false, AppState::MODE_PRODUCTION, true, true, true, false],
+            'production mode allowed with ip not allowed' => [true, AppState::MODE_PRODUCTION, true, false, true, false],
+            'developer module disabled' => [true, AppState::MODE_DEVELOPER, false, true, false, false],
+            'ip not allowed' => [true, AppState::MODE_DEVELOPER, true, false, false, false],
+            'nothing met' => [false, AppState::MODE_PRODUCTION, false, false, false, false],
         ];
     }
 
@@ -78,5 +89,11 @@ class DebuggerGateTest extends TestCase
     public function testIsDisabledWithoutDebugConfig(): void
     {
         $this->assertFalse(ObjectManager::getInstance()->create(DebuggerGate::class)->isEnabled());
+    }
+
+    public function testProductionIsNotAllowedByDefault(): void
+    {
+        $scopeConfig = ObjectManager::getInstance()->get(ScopeConfigInterface::class);
+        $this->assertFalse($scopeConfig->isSetFlag(DebuggerGate::ALLOW_PRODUCTION_PATH));
     }
 }
