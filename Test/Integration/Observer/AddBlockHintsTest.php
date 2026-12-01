@@ -3,6 +3,7 @@
 namespace Loki\Debugger\Test\Integration\Observer;
 
 use Loki\Debugger\Test\Integration\Traits\DeveloperMode;
+use Magento\Framework\App\Filesystem\DirectoryList;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\DataObject;
 use Magento\Framework\Event\ManagerInterface as EventManager;
@@ -35,7 +36,8 @@ class AddBlockHintsTest extends TestCase
             '#<!-- LOKI DEBUGGER: TEMPLATE: [^/]\S*/view/frontend/templates/component/debugger/tab-button/generic\.phtml -->#',
             $html
         );
-        $this->assertStringNotContainsString('TEMPLATE: ' . BP, $html);
+        $root = ObjectManager::getInstance()->get(DirectoryList::class)->getRoot();
+        $this->assertStringNotContainsString('TEMPLATE: ' . $root, $html);
         $this->assertStringEndsWith('>example</div>', $html);
     }
 
