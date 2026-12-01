@@ -32,8 +32,11 @@ for (const theme of THEMES) {
             await waitForDebugger(page);
             const updatedServerDump = getDebugger(page).tab('server-dump').locator('pre');
             await expect(updatedServerDump).toContainText('loki-components.test.dummy1');
-            await expect(updatedServerDump).toContainText('Loki\\Components\\Component\\ComponentViewModel');
-            await expect(updatedServerDump).toContainText('loki-debugger.debugger');
+
+            const serverDumpData = JSON.parse(await updatedServerDump.textContent() ?? '{}');
+            expect(serverDumpData.component).toBe('loki-components.test.dummy1');
+            expect(serverDumpData.viewModel).toBe('Loki\\Components\\Component\\ComponentViewModel');
+            expect(serverDumpData.blocks).toContain('loki-debugger.debugger');
         });
     });
 }
