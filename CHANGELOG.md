@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 02 December 2026
+### Added
+- Hidden opt-in setting `loki_debugger/general/allow_production` to allow the debugger in production mode (still requires the debug setting, Magento_Developer and an allowed developer IP)
+
+### Fixed
+- Security: the debugger toolbar was shown to every visitor whenever the module was enabled; it now requires the `loki_components/general/debug` setting, developer mode, an enabled Magento_Developer module and an allowed developer IP
+- Security: escape the server dump (XSS) and render it as pretty-printed JSON with limited depth instead of `var_dump()` output
+- Security: only add block hints to Loki component blocks, show template paths relative to the Magento root and leave other block output (emails, JSON-LD, inline scripts) untouched
+- Security: use attribute escaping in debugger templates
+- Rename the global `x-json` Alpine directive to `x-loki-debugger-json` to avoid clashes with other modules
+- Declare missing `ext-json`, `ext-pcre` and `magento/module-store` requirements
+
 ## [1.1.5] - 30 October 2026
 ### Fixed
 - List registered components in debugger components tab
