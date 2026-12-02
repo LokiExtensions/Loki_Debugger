@@ -4,8 +4,8 @@
         <sequence>
             <module name="Loki_Components"/>
             <module name="Loki_CssUtils"/>
-            <module name="Magento_Store"/>
             <module name="Magento_Developer"/>
+            <module name="Magento_Store"/>
         </sequence>
     </module>
 </config>
