@@ -1,0 +1,38 @@
+schema_version: "1.6.0"
+id: LOKI-DEBUGGER-2026-001
+published: "2026-12-02T00:00:00Z"
+modified: "2026-12-02T00:00:00Z"
+aliases: []
+summary: Debugger toolbar exposed to all visitors and cross-site scripting via the server dump
+details: >
+  The Loki debugger toolbar was added to every page using the `loki_components` layout handle
+  (including the Loki Checkout) without any access check, exposing internal component and server
+  data to every visitor whenever the module was enabled. The server dump of the toolbar printed
+  `var_dump()` output without escaping, so any dumped value containing HTML was rendered as markup,
+  allowing cross-site scripting. In addition, block hints prepended HTML comments with absolute
+  server paths to every frontend block (including emails, JSON-LD and inline scripts) and several
+  template attributes were not escaped as attributes. Version 1.2.0 only enables the debugger when
+  the `loki_components/general/debug` setting is enabled, Magento runs in developer mode (or the
+  hidden `loki_debugger/general/allow_production` flag is set), the Magento_Developer module is
+  enabled and the visitor IP is listed in `dev/restrict/allow_ips`. It renders the server dump as
+  escaped JSON with a limited depth, only adds block hints to Loki component blocks with paths
+  relative to the Magento root and uses attribute escaping in its templates.
+severity:
+  - type: CVSS_V3
+    score: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+affected:
+  - package:
+      ecosystem: Packagist
+      name: loki/magento2-debugger
+    ranges:
+      - type: ECOSYSTEM
+        events:
+          - introduced: "0.0.1"
+          - fixed: "1.2.0"
+references:
+  - type: PACKAGE
+    url: https://github.com/LokiExtensions/Loki_Debugger
+database_specific:
+  cwe_ids:
+    - CWE-200
+    - CWE-79
