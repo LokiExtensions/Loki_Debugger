@@ -2,8 +2,8 @@
     "sequence": [
         "Loki_Components",
         "Loki_CssUtils",
-        "Magento_Store",
-        "Magento_Developer"
+        "Magento_Developer",
+        "Magento_Store"
     ],
     "modules": [
         "Loki_Base",
@@ -13,6 +13,7 @@
         "Magento_Config",
         "Magento_Csp",
         "Magento_Customer",
+        "Magento_Developer",
         "Magento_Directory",
         "Magento_Eav",
         "Magento_Quote",
@@ -25,8 +26,8 @@
     ],
     "config": [],
     "tests": {
-        "unit": 15,
-        "integration": 17,
+        "unit": 28,
+        "integration": 29,
         "functional": 13
     },
     "phpcs_severity": "7",
