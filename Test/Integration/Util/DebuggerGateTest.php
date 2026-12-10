@@ -10,6 +10,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\App\State as AppState;
 use Magento\Framework\Module\Manager as ModuleManager;
+use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\AppIsolation;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
@@ -94,6 +95,6 @@ class DebuggerGateTest extends TestCase
     public function testProductionIsNotAllowedByDefault(): void
     {
         $scopeConfig = ObjectManager::getInstance()->get(ScopeConfigInterface::class);
-        $this->assertFalse($scopeConfig->isSetFlag(DebuggerGate::ALLOW_PRODUCTION_PATH));
+        $this->assertFalse($scopeConfig->isSetFlag(DebuggerGate::ALLOW_PRODUCTION_PATH, ScopeInterface::SCOPE_STORE));
     }
 }

@@ -8,6 +8,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\State as AppState;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Magento\Store\Model\ScopeInterface;
 
 class DebuggerGate implements ArgumentInterface
 {
@@ -45,6 +46,6 @@ class DebuggerGate implements ArgumentInterface
             return true;
         }
 
-        return $this->scopeConfig->isSetFlag(self::ALLOW_PRODUCTION_PATH);
+        return $this->scopeConfig->isSetFlag(self::ALLOW_PRODUCTION_PATH, ScopeInterface::SCOPE_STORE);
     }
 }
