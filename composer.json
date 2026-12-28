@@ -31,5 +31,15 @@
         "psr-4": {
             "Loki\\Debugger\\": ""
         }
+    },
+    "archive": {
+        "exclude": [
+            ".github",
+            ".gitlab-ci",
+            ".gitlab-ci.yml",
+            ".gitlab-ci-local-env",
+            "Test",
+            "MODULE.json"
+        ]
     }
 }
