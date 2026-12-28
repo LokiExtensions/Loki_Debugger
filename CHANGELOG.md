@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 28 December 2026
+### Fixed
+- Always pass store scope to scopeConfig reads
+
 ## [1.2.0] - 02 December 2026
 ### Added
 - Hidden opt-in setting `loki_debugger/general/allow_production` to allow the debugger in production mode (still requires the debug setting, Magento_Developer and an allowed developer IP)

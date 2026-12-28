@@ -1,6 +1,6 @@
 {
     "name": "loki/magento2-debugger",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "description": "Developer debugger toolbar with various Loki Component related tabs",
     "keywords": [
         "dev",
